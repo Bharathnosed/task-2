@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 50px; background-color: #f4f4f9; }
+        .container { max-width: 400px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #218838; }
+        #message { margin-top: 15px; font-weight: bold; text-align: center; }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h2>Register</h2>
+    <form id="registerForm">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Sign Up</button>
+    </form>
+    <p id="message"></p>
+   
+</div>
+
+<script>
+    // The Front-End Interaction: Catch the form submission
+    document.getElementById('registerForm').addEventListener('submit', async function(event) {
+        event.preventDefault(); // Stop the page from reloading
+
+        // Gather the data
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const messageBox = document.getElementById('message');
+
+        try {
+            // Send the POST request to your API
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, email: email, password: password })
+            });
+
+            const data = await response.json();
+
+            // Display success or error
+            if (response.ok) {
+                messageBox.style.color = "green";
+                messageBox.innerText = data.message;
+            } else {
+                messageBox.style.color = "red";
+                messageBox.innerText = data.error;
+            }
+        } catch (error) {
+            messageBox.style.color = "red";
+            messageBox.innerText = "Error connecting to the server.";
+        }
+    });
+</script>
+
+</body>
+</html>
